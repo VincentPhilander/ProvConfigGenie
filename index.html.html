@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Provisioning Config Genie</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f4f6fa;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            color: #1e293b;
+        }
+        .app-card {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.2);
+            padding: 28px 30px 40px;
+        }
+        h1 {
+            font-weight: 500;
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+        h1 i { color: #2563eb; }
+        .subhead {
+            color: #475569;
+            margin-bottom: 28px;
+            border-left: 4px solid #2563eb;
+            padding-left: 16px;
+            font-weight: 300;
+        }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            border-bottom: 2px solid #e9edf2;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            border-radius: 30px 30px 0 0;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn.active {
+            background: #eef2ff;
+            color: #2563eb;
+            box-shadow: inset 0 -3px 0 #2563eb;
+        }
+        .tab-btn:hover:not(.active) { background: #f1f5f9; }
+        .tab-content { display: none; animation: fade 0.2s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fade { from { opacity:0.3; } to { opacity:1; } }
+        .sub-tabs {
+            display: flex;
+            gap: 4px;
+            margin: 12px 0 16px 0;
+            flex-wrap: wrap;
+        }
+        .sub-tab-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .sub-tab-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+        .sub-tab-btn:hover:not(.active) { background: #e2e8f0; }
+        .sub-tab-content { display: none; }
+        .sub-tab-content.active { display: block; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 30px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .field-group.full-width { grid-column: span 2; }
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        label i { color: #64748b; width: 18px; }
+        input, select {
+            padding: 10px 14px;
+            border: 1px solid #d1d9e6;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            background: #fafcff;
+            transition: 0.15s;
+            width: 100%;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+            background: white;
+        }
+        .select-with-add {
+            display: flex;
+            gap: 8px;
+        }
+        .select-with-add select { flex: 1; }
+        .add-isp-btn {
+            background: #f1f5f9;
+            border: 1px dashed #94a3b8;
+            border-radius: 14px;
+            padding: 0 18px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .add-isp-btn:hover {
+            background: #e2e8f0;
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+        .hint {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+            border-top: 1px solid #e9edf2;
+            padding-top: 28px;
+        }
+        .btn {
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            background: white;
+            color: #1e293b;
+            border: 1px solid #d1d9e6;
+        }
+        .btn-primary { background: #2563eb; color: white; border-color: #2563eb; }
+        .btn-primary:hover { background: #1d4ed8; transform: scale(0.98); }
+        .btn-success { background: #0b8a4b; color: white; border-color: #0b8a4b; }
+        .btn-success:hover { background: #0a7a42; }
+        .btn-outline { background: transparent; border: 1px solid #cbd5e1; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .btn i { font-size: 1rem; }
+        .vendor-note {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            color: #334155;
+            border-left: 4px solid #2563eb;
+            margin-top: 8px;
+        }
+        .warning-box {
+            background: #fef9e7;
+            border: 1px solid #f5cba7;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #7e5100;
+        }
+        .info-box {
+            background: #e8f0fe;
+            border: 1px solid #b6cfe8;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #1a3a6b;
+        }
+        @media (max-width: 700px) {
+            .app-card { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .field-group.full-width { grid-column: span 1; }
+            .select-with-add { flex-wrap: wrap; }
+        }
+        .add-isp-inline {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .add-isp-inline input { flex: 1; }
+        .add-isp-inline .btn { padding: 8px 16px; }
+        .hidden { display: none !important; }
+        .mt-1 { margin-top: 6px; }
+        .mt-2 { margin-top: 12px; }
+        .text-small { font-size: 0.8rem; color: #64748b; }
+        .flex { display: flex; align-items: center; gap: 8px; }
+        .flex-wrap { flex-wrap: wrap; }
+        .badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .fixed-value {
+            background: #f1f5f9;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-weight: 500;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fixed-value i { color: #64748b; }
+    </style>
+</head>
+<body>
+<div class="app-card">
+    <h1><i class="fas fa-wand-magic-sparkles"></i> Provisioning Config Genie</h1>
+    <div class="subhead">MikroTik · WAN / CCC / V&A / Ciena</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="wan"><i class="fas fa-tower-broadcast"></i> WAN</button>
+        <button class="tab-btn" data-tab="ccc"><i class="fas fa-satellite"></i> CCC</button>
+        <button class="tab-btn" data-tab="va"><i class="fas fa-building"></i> V&A</button>
+        <button class="tab-btn" data-tab="ciena"><i class="fas fa-server"></i> Ciena</button>
+    </div>
+
+    <!-- ============ WAN TAB ============ -->
+    <div id="tab-wan" class="tab-content active">
+        <div class="vendor-note">
+            <i class="fas fa-info-circle"></i> <strong>WAN Waterfall</strong> · Management VLAN forced to <strong>89</strong>.
+            <span class="flex flex-wrap" style="margin-top:6px;">
+                <span style="background:#eef2ff; padding:2px 10px; border-radius:30px; font-size:0.8rem;">
+                    <i class="fas fa-ethernet"></i> LAN interface configurable
+                </span>
+            </span>
+        </div>
+        <form id="wanForm" class="mt-1">
+            <div class="form-grid">
+                <div class="field-group">
+                    <label><i class="fas fa-tag"></i> FRG Link label</label>
+                    <input type="text" id="wanFrgLink" placeholder="e.g. FRG-JHB-001" value="FRG-CPT-012">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-globe"></i> ISP Name</label>
+                    <div class="select-with-add">
+                        <select id="wanIspSelect"></select>
+                        <button type="button" class="add-isp-btn" id="wanAddIspBtn"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    <div id="wanAddIspContainer" class="add-isp-inline hidden">
+                        <input type="text" id="wanNewIspInput" placeholder="New ISP name">
+                        <button type="button" class="btn btn-success" id="wanConfirmAddIsp"><i class="fas fa-check"></i> Add</button>
+                        <button type="button" class="btn btn-outline" id="wanCancelAddIsp">Cancel</button>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-map-pin"></i> Site Name</label>
+                    <input type="text" id="wanSiteName" placeholder="e.g. CapeTown" value="CapeTown">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-layer-group"></i> Management VLAN</label>
+                    <select id="wanMgmtVlan">
+                        <option value="87">87</option>
+                        <option value="89" selected>89</option>
+                    </select>
+                    <div class="hint"><i class="fas fa-info-circle"></i> WAN vendor forces VLAN 89</div>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-microchip"></i> Vendor</label>
+                    <select id="wanVendorSelect">
+                        <option value="WAN" selected>WAN (Waterfall Access)</option>
+                        <option value="CCC">CCC</option>
+                        <option value="V&A">V&A</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-code-branch"></i> ISP VLAN</label>
+                    <input type="number" id="wanIspVlan" placeholder="e.g. 200" value="397">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-ip"></i> IP Address</label>
+                    <input type="text" id="wanIpAddress" placeholder="192.168.1.2/30" value="10.10.10.2/30">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-route"></i> Default Gateway IP</label>
+                    <input type="text" id="wanGatewayIp" placeholder="192.168.1.1" value="10.10.10.1">
+                </div>
+                <div class="field-group full-width">
+                    <label><i class="fas fa-ethernet"></i> LAN Bridge Interface</label>
+                    <input type="text" id="wanLanInterface" value="ether5" placeholder="e.g. ether5, ether6, bridge-local">
+                    <div class="warning-box">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Must exist on your MikroTik. If you get <code>invalid value</code>, change to a valid interface.
+                    </div>
+                </div>
+            </div>
+            <div class="action-bar">
+                <button type="button" class="btn btn-outline" id="wanPreviewBtn"><i class="fas fa-eye"></i> Preview</button>
+                <button type="button" class="btn btn-primary" id="wanDownloadTxtBtn"><i class="fas fa-file-alt"></i> Download .txt</button>
+                <button type="button" class="btn btn-success" id="wanDownloadRscBtn"><i class="fas fa-file-code"></i> Download .rsc</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============ CCC TAB ============ -->
+    <div id="tab-ccc" class="tab-content">
+        <div class="vendor-note">
+            <i class="fas fa-satellite"></i> <strong>CCC</strong> · VOX FTTB/FTTH and Wholesale.
+            <span class="badge" style="margin-left:10px;">STAG 2200 · CTAG 87</span>
+        </div>
+
+        <!-- CCC Sub-tabs -->
+        <div class="sub-tabs">
+            <button class="sub-tab-btn active" data-subtab="vox"><i class="fas fa-tower-broadcast"></i> VOX FTTB/FTTH</button>
+            <button class="sub-tab-btn" data-subtab="wholesale"><i class="fas fa-building"></i> CCC Wholesale FTTB/FTTH</button>
+        </div>
+
+        <!-- VOX FTTB/FTTH sub-tab -->
+        <div id="subtab-vox" class="sub-tab-content active">
+            <div class="vendor-note" style="border-left-color:#0b8a4b;">
+                <i class="fas fa-info-circle"></i> <strong>VOX CCC</strong> · No ISP selector (fixed to VOX). 
+                Select FTTB or FTTH. 
+                <span class="badge">Management STAG: 2200</span>
+                <span class="badge">Management CTAG: 87</span>
+            </div>
+            <form id="cccVoxForm" class="mt-1">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label><i class="fas fa-tag"></i> FRG Link label</label>
+                        <input type="text" id="cccFrgLink" placeholder="e.g. FRG-JHB-001" value="FRG-CPT-CCC-01">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-map-pin"></i> Site Name</label>
+                        <input type="text" id="cccSiteName" placeholder="e.g. CapeTown" value="CapeTown">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-code-branch"></i> VOX Type</label>
+                        <select id="cccVoxType">
+                            <option value="FTTH" selected>FTTH</option>
+                            <option value="FTTB">FTTB</option>
+                        </select>
+                        <div class="hint"><i class="fas fa-info-circle"></i> Determines config template (FTTH vs FTTB)</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-microchip"></i> Vendor</label>
+                        <select id="cccVendorSelect">
+                            <option value="CCC" selected>CCC</option>
+                            <option value="WAN">WAN</option>
+                            <option value="V&A">V&A</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-tags"></i> CCC ISP STAG (Data)</label>
+                        <input type="number" id="cccStag" placeholder="e.g. 2200" value="2200">
+                        <div class="hint"><i class="fas fa-info-circle"></i> S-Tag from BUC Document (double tagging)</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-code-branch"></i> ISP VLAN (C-Tag)</label>
+                        <input type="number" id="cccIspVlan" placeholder="e.g. 200" value="200">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-ip"></i> IP Address</label>
+                        <input type="text" id="cccIpAddress" placeholder="192.168.1.2/30" value="100.64.32.2/30">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-route"></i> Default Gateway IP</label>
+                        <input type="text" id="cccGatewayIp" placeholder="192.168.1.1" value="100.64.32.1">
+                    </div>
+                    <div class="field-group full-width">
+                        <label><i class="fas fa-ethernet"></i> LAN Bridge Interface</label>
+                        <input type="text" id="cccLanInterface" value="ether5" placeholder="e.g. ether5, ether6">
+                        <div class="warning-box">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Must exist on your MikroTik. Change if needed.
+                        </div>
+                    </div>
+                    <div class="field-group full-width">
+                        <div class="info-box">
+                            <i class="fas fa-lock"></i> 
+                            <strong>Management VLAN (fixed):</strong> STAG = <code>2200</code> · CTAG = <code>87</code>
+                            <span style="display:block; margin-top:4px; font-size:0.8rem; color:#1a3a6b;">
+                                These are hardcoded for CCC management and cannot be changed.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" id="cccPreviewBtn"><i class="fas fa-eye"></i> Preview</button>
+                    <button type="button" class="btn btn-primary" id="cccDownloadTxtBtn"><i class="fas fa-file-alt"></i> Download .txt</button>
+                    <button type="button" class="btn btn-success" id="cccDownloadRscBtn"><i class="fas fa-file-code"></i> Download .rsc</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- CCC Wholesale FTTB/FTTH sub-tab -->
+        <div id="subtab-wholesale" class="sub-tab-content">
+            <div class="vendor-note" style="border-left-color:#7c3aed;">
+                <i class="fas fa-building"></i> <strong>CCC Wholesale FTTB/FTTH</strong> · 
+                <span class="badge">Management STAG: 2200</span>
+                <span class="badge">Management CTAG: 87</span>
+                <span class="badge" style="background:#e0e7ff; color:#3730a3;">ISP selector</span>
+            </div>
+            <form id="cccWholesaleForm" class="mt-1">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label><i class="fas fa-tag"></i> FRG Link label</label>
+                        <input type="text" id="wholesaleFrgLink" placeholder="e.g. FRG-JHB-001" value="FRG-CPT-WHOLESALE-01">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-globe"></i> ISP Name</label>
+                        <div class="select-with-add">
+                            <select id="wholesaleIspSelect"></select>
+                            <button type="button" class="add-isp-btn" id="wholesaleAddIspBtn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="wholesaleAddIspContainer" class="add-isp-inline hidden">
+                            <input type="text" id="wholesaleNewIspInput" placeholder="New ISP name">
+                            <button type="button" class="btn btn-success" id="wholesaleConfirmAddIsp"><i class="fas fa-check"></i> Add</button>
+                            <button type="button" class="btn btn-outline" id="wholesaleCancelAddIsp">Cancel</button>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-map-pin"></i> Site Name</label>
+                        <input type="text" id="wholesaleSiteName" placeholder="e.g. CapeTown" value="CapeTown">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-code-branch"></i> Link Type</label>
+                        <select id="wholesaleLinkType">
+                            <option value="FTTH" selected>FTTH</option>
+                            <option value="FTTB">FTTB</option>
+                        </select>
+                        <div class="hint"><i class="fas fa-info-circle"></i> FTTB or FTTH (same template for both)</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-microchip"></i> Vendor</label>
+                        <select id="wholesaleVendorSelect">
+                            <option value="CCC" selected>CCC</option>
+                            <option value="WAN">WAN</option>
+                            <option value="V&A">V&A</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-tags"></i> CCC ISP STAG (Data)</label>
+                        <input type="number" id="wholesaleStag" placeholder="e.g. 2200" value="2200">
+                        <div class="hint"><i class="fas fa-info-circle"></i> S-Tag from BUC Document (double tagging)</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-code-branch"></i> ISP VLAN (C-Tag)</label>
+                        <input type="number" id="wholesaleIspVlan" placeholder="e.g. 200" value="200">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-ip"></i> IP Address</label>
+                        <input type="text" id="wholesaleIpAddress" placeholder="192.168.1.2/30" value="100.64.32.2/30">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-route"></i> Default Gateway IP</label>
+                        <input type="text" id="wholesaleGatewayIp" placeholder="192.168.1.1" value="100.64.32.1">
+                    </div>
+                    <div class="field-group full-width">
+                        <label><i class="fas fa-ethernet"></i> LAN Bridge Interface</label>
+                        <input type="text" id="wholesaleLanInterface" value="ether5" placeholder="e.g. ether5, ether6">
+                        <div class="warning-box">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Must exist on your MikroTik. Change if needed.
+                        </div>
+                    </div>
+                    <div class="field-group full-width">
+                        <div class="info-box">
+                            <i class="fas fa-lock"></i> 
+                            <strong>Management VLAN (fixed):</strong> STAG = <code>2200</code> · CTAG = <code>87</code>
+                            <span style="display:block; margin-top:4px; font-size:0.8rem; color:#1a3a6b;">
+                                These are hardcoded for CCC management and cannot be changed.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" id="wholesalePreviewBtn"><i class="fas fa-eye"></i> Preview</button>
+                    <button type="button" class="btn btn-primary" id="wholesaleDownloadTxtBtn"><i class="fas fa-file-alt"></i> Download .txt</button>
+                    <button type="button" class="btn btn-success" id="wholesaleDownloadRscBtn"><i class="fas fa-file-code"></i> Download .rsc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ V&A TAB ============ -->
+    <div id="tab-va" class="tab-content">
+        <div class="vendor-note" style="border-left-color:#7c3aed;">
+            <i class="fas fa-building"></i> <strong>V&A</strong> · Single tagging.
+            <span class="badge" style="background:#e0e7ff; color:#3730a3;">Management VLAN: 87</span>
+            <span class="badge" style="background:#e0e7ff; color:#3730a3;">ISP VLAN: user defined</span>
+        </div>
+        <form id="vaForm" class="mt-1">
+            <div class="form-grid">
+                <div class="field-group">
+                    <label><i class="fas fa-tag"></i> FRG Link label</label>
+                    <input type="text" id="vaFrgLink" placeholder="e.g. FRG-JHB-001" value="FRG-CPT-VA-01">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-globe"></i> ISP Name</label>
+                    <div class="select-with-add">
+                        <select id="vaIspSelect"></select>
+                        <button type="button" class="add-isp-btn" id="vaAddIspBtn"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    <div id="vaAddIspContainer" class="add-isp-inline hidden">
+                        <input type="text" id="vaNewIspInput" placeholder="New ISP name">
+                        <button type="button" class="btn btn-success" id="vaConfirmAddIsp"><i class="fas fa-check"></i> Add</button>
+                        <button type="button" class="btn btn-outline" id="vaCancelAddIsp">Cancel</button>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-map-pin"></i> Site Name</label>
+                    <input type="text" id="vaSiteName" placeholder="e.g. CapeTown" value="CapeTown">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-code-branch"></i> Link Type</label>
+                    <select id="vaLinkType">
+                        <option value="FTTH" selected>FTTH</option>
+                        <option value="FTTB">FTTB</option>
+                    </select>
+                    <div class="hint"><i class="fas fa-info-circle"></i> FTTB or FTTH (same template for both)</div>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-microchip"></i> Vendor</label>
+                    <select id="vaVendorSelect">
+                        <option value="V&A" selected>V&A</option>
+                        <option value="WAN">WAN</option>
+                        <option value="CCC">CCC</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-code-branch"></i> ISP VLAN</label>
+                    <input type="number" id="vaIspVlan" placeholder="e.g. 200" value="200">
+                    <div class="hint"><i class="fas fa-info-circle"></i> Single tagging - user defined</div>
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-ip"></i> IP Address</label>
+                    <input type="text" id="vaIpAddress" placeholder="192.168.1.2/30" value="100.64.32.2/30">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-route"></i> Default Gateway IP</label>
+                    <input type="text" id="vaGatewayIp" placeholder="192.168.1.1" value="100.64.32.1">
+                </div>
+                <div class="field-group full-width">
+                    <label><i class="fas fa-ethernet"></i> LAN Bridge Interface</label>
+                    <input type="text" id="vaLanInterface" value="ether5" placeholder="e.g. ether5, ether6">
+                    <div class="warning-box">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Must exist on your MikroTik. Change if needed.
+                    </div>
+                </div>
+                <div class="field-group full-width">
+                    <div class="info-box">
+                        <i class="fas fa-lock"></i> 
+                        <strong>Management VLAN (fixed):</strong> <code>87</code>
+                        <span style="display:block; margin-top:4px; font-size:0.8rem; color:#1a3a6b;">
+                            V&A uses single tagging with management VLAN 87.
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="action-bar">
+                <button type="button" class="btn btn-outline" id="vaPreviewBtn"><i class="fas fa-eye"></i> Preview</button>
+                <button type="button" class="btn btn-primary" id="vaDownloadTxtBtn"><i class="fas fa-file-alt"></i> Download .txt</button>
+                <button type="button" class="btn btn-success" id="vaDownloadRscBtn"><i class="fas fa-file-code"></i> Download .rsc</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============ CIENA TAB ============ -->
+    <div id="tab-ciena" class="tab-content">
+        <div class="vendor-note" style="border-left-color:#7c3aed;">
+            <i class="fas fa-server"></i> <strong>Ciena</strong> · 3903 and 3924 models.
+            <span class="badge" style="background:#e0e7ff; color:#3730a3;">FTTB ISP's only</span>
+        </div>
+
+        <!-- Ciena Sub-tabs -->
+        <div class="sub-tabs">
+            <button class="sub-tab-btn active" data-subtab="ciena3903"><i class="fas fa-microchip"></i> Ciena 3903</button>
+            <button class="sub-tab-btn" data-subtab="ciena3924"><i class="fas fa-microchip"></i> Ciena 3924</button>
+        </div>
+
+        <!-- Ciena 3903 sub-tab -->
+        <div id="subtab-ciena3903" class="sub-tab-content active">
+            <div class="vendor-note" style="border-left-color:#0b8a4b;">
+                <i class="fas fa-info-circle"></i> <strong>Ciena 3903</strong> · Port 1 Client-UNI, Port 3 Network-INNI.
+            </div>
+            <form id="ciena3903Form" class="mt-1">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label><i class="fas fa-tag"></i> FRG Link label</label>
+                        <input type="text" id="ciena3903FrgLink" placeholder="e.g. FRG-JHB-001" value="FRG-CPT-CIENA-3903">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-globe"></i> ISP Name (FTTB only)</label>
+                        <div class="select-with-add">
+                            <select id="ciena3903IspSelect"></select>
+                            <button type="button" class="add-isp-btn" id="ciena3903AddIspBtn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="ciena3903AddIspContainer" class="add-isp-inline hidden">
+                            <input type="text" id="ciena3903NewIspInput" placeholder="New ISP name">
+                            <button type="button" class="btn btn-success" id="ciena3903ConfirmAddIsp"><i class="fas fa-check"></i> Add</button>
+                            <button type="button" class="btn btn-outline" id="ciena3903CancelAddIsp">Cancel</button>
+                        </div>
+                        <div class="hint"><i class="fas fa-info-circle"></i> Filtered to show only FTTB ISP's</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-map-pin"></i> Site Name</label>
+                        <input type="text" id="ciena3903SiteName" placeholder="e.g. CapeTown" value="CapeTown">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-layer-group"></i> Management VLAN</label>
+                        <select id="ciena3903MgmtVlan">
+                            <option value="87" selected>87</option>
+                            <option value="89">89</option>
+                        </select>
+                        <div class="hint"><i class="fas fa-info-circle"></i> Based on access switch / backbone config</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-code-branch"></i> ISP VLAN</label>
+                        <input type="number" id="ciena3903IspVlan" placeholder="e.g. 200" value="200">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-ip"></i> IP Address</label>
+                        <input type="text" id="ciena3903IpAddress" placeholder="192.168.1.2/20" value="100.64.32.2/20">
+                        <div class="hint"><i class="fas fa-info-circle"></i> /20 subnet for Ciena</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-route"></i> Default Gateway IP</label>
+                        <input type="text" id="ciena3903GatewayIp" placeholder="192.168.1.1" value="100.64.32.1">
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" id="ciena3903PreviewBtn"><i class="fas fa-eye"></i> Preview</button>
+                    <button type="button" class="btn btn-primary" id="ciena3903DownloadTxtBtn"><i class="fas fa-file-alt"></i> Download .txt</button>
+                    <button type="button" class="btn btn-success" id="ciena3903DownloadRscBtn"><i class="fas fa-file-code"></i> Download .rsc</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Ciena 3924 sub-tab -->
+        <div id="subtab-ciena3924" class="sub-tab-content">
+            <div class="vendor-note" style="border-left-color:#7c3aed;">
+                <i class="fas fa-info-circle"></i> <strong>Ciena 3924</strong> · Port 5 Client-UNI, Port 6 Network-INNI.
+            </div>
+            <form id="ciena3924Form" class="mt-1">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label><i class="fas fa-tag"></i> FRG Link label</label>
+                        <input type="text" id="ciena3924FrgLink" placeholder="e.g. FRG-JHB-001" value="FRG-CPT-CIENA-3924">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-globe"></i> ISP Name (FTTB only)</label>
+                        <div class="select-with-add">
+                            <select id="ciena3924IspSelect"></select>
+                            <button type="button" class="add-isp-btn" id="ciena3924AddIspBtn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="ciena3924AddIspContainer" class="add-isp-inline hidden">
+                            <input type="text" id="ciena3924NewIspInput" placeholder="New ISP name">
+                            <button type="button" class="btn btn-success" id="ciena3924ConfirmAddIsp"><i class="fas fa-check"></i> Add</button>
+                            <button type="button" class="btn btn-outline" id="ciena3924CancelAddIsp">Cancel</button>
+                        </div>
+                        <div class="hint"><i class="fas fa-info-circle"></i> Filtered to show only FTTB ISP's</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-map-pin"></i> Site Name</label>
+                        <input type="text" id="ciena3924SiteName" placeholder="e.g. CapeTown" value="CapeTown">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-layer-group"></i> Management VLAN</label>
+                        <select id="ciena3924MgmtVlan">
+                            <option value="87" selected>87</option>
+                            <option value="89">89</option>
+                        </select>
+                        <div class="hint"><i class="fas fa-info-circle"></i> Based on access switch / backbone config</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-code-branch"></i> ISP VLAN</label>
+                        <input type="number" id="ciena3924IspVlan" placeholder="e.g. 200" value="200">
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-ip"></i> IP Address</label>
+                        <input type="text" id="ciena3924IpAddress" placeholder="192.168.1.2/20" value="100.64.32.2/20">
+                        <div class="hint"><i class="fas fa-info-circle"></i> /20 subnet for Ciena</div>
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-route"></i> Default Gateway IP</label>
+                        <input type="text" id="ciena3924GatewayIp" placeholder="192.168.1.1" value="100.64.32.1">
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" id="ciena3924PreviewBtn"><i class="fas fa-eye"></i> Preview</button>
+                    <button type="button" class="btn btn-primary" id="ciena3924DownloadTxtBtn"><i class="fas fa-file-alt"></i> Download .txt</button>
+                    <button type="button" class="btn btn-success" id="ciena3924DownloadRscBtn"><i class="fas fa-file-code"></i> Download .rsc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- ISP LIST (full) -----
+        const fullIspList = [
+            "Vox_FTTB", "Vox_Broadband", "Vox_Dedicated", "Vox_FTTH", "Vox_Dedicated_Secondary(MPLS)",
+            "Vox_Voice", "Vanilla_FTTH", "FMT_FTTB", "WebAfrica_FTTH", "Vodacom_FTTH",
+            "Cool_Ideas_FTTH", "Snowball_FTTH", "Axxess_FTTH", "Afrihost_FTTH", "Adept_FTTH",
+            "Gateway_FTTB", "Faircape_FTTH", "Kibo_FTTH", "Home_Connect_FTTH", "Nexus_FTTH",
+            "KAB_FTTH", "Amobia_FTTH", "HX_Systems_FTTH", "ISP_Africa_FTTH", "PCN_FTTH",
+            "RSAweb_FTTH", "Accelerit_FTTH", "RocketNet_FTTH", "Supersonic_FTTH", "Cape_Connect_FTTH",
+            "Gardale_FTTH", "MWEB_FTTH", "Cell_C_FTTH", "Edge_Connect_FTTH", "Fusion_FTTH",
+            "IP_Labs_FTTH", "Skyfi_FTTH", "Snowball_FTTH", "Telkom_FTTH", "Echo_FTTB",
+            "ECN_FTTB", "CMC_FTTB", "Smerno_FTTH", "Cloudgistics_FTTH", "Metacom_FTTB",
+            "ComX_FTTH", "Clear_Access_FTTH", "Level_7_FTTH", "Atec_FTTH", "Wiza_FTTH",
+            "eNetworks_FTTH", "iiNet_FTTH", "Landynamix_FTTB", "ICTGlobe_FTTH", "TBC_FTTH",
+            "ASAP_FTTB", "The_Phoenix_Quest_II_FTTH", "Seacom_FTTB", "Edge_Connect_FTTB",
+            "Atomic_FTTH", "Tech5_FTTH", "Seacom_FTTH", "Catalytic_FTTB", "Cybersmart_FTTH",
+            "VOCONNECT_FTTB", "Firstnet_FTTH", "Reflex_FTTB"
+        ];
+
+        // Filter FTTB ISP's (those containing "FTTB")
+        const fttbIspList = fullIspList.filter(isp => isp.includes('FTTB'));
+
+        // ----- Helper: populate ISP dropdown -----
+        function populateISP(selectEl, list) {
+            selectEl.innerHTML = '';
+            list.forEach(isp => {
+                const opt = document.createElement('option');
+                opt.value = isp;
+                opt.textContent = isp;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        // ----- WAN ISP selector (full list) -----
+        const wanIspSelect = document.getElementById('wanIspSelect');
+        populateISP(wanIspSelect, fullIspList);
+
+        // WAN Add ISP
+        const wanAddIspBtn = document.getElementById('wanAddIspBtn');
+        const wanAddIspContainer = document.getElementById('wanAddIspContainer');
+        const wanNewIspInput = document.getElementById('wanNewIspInput');
+        const wanConfirmAddIsp = document.getElementById('wanConfirmAddIsp');
+        const wanCancelAddIsp = document.getElementById('wanCancelAddIsp');
+
+        wanAddIspBtn.addEventListener('click', function() {
+            wanAddIspContainer.classList.remove('hidden');
+            wanNewIspInput.value = '';
+            wanNewIspInput.focus();
+        });
+        wanCancelAddIsp.addEventListener('click', function() {
+            wanAddIspContainer.classList.add('hidden');
+        });
+        wanConfirmAddIsp.addEventListener('click', function() {
+            const newIsp = wanNewIspInput.value.trim();
+            if (newIsp === '') { alert('Please enter an ISP name.'); return; }
+            const exists = Array.from(wanIspSelect.options).some(opt => opt.value.toLowerCase() === newIsp.toLowerCase());
+            if (exists) { alert(`"${newIsp}" already exists.`); wanAddIspContainer.classList.add('hidden'); return; }
+            const opt = document.createElement('option');
+            opt.value = newIsp;
+            opt.textContent = newIsp;
+            wanIspSelect.appendChild(opt);
+            wanIspSelect.value = newIsp;
+            fullIspList.push(newIsp);
+            wanAddIspContainer.classList.add('hidden');
+        });
+
+        // ----- Wholesale ISP selector (full list) -----
+        const wholesaleIspSelect = document.getElementById('wholesaleIspSelect');
+        populateISP(wholesaleIspSelect, fullIspList);
+
+        const wholesaleAddIspBtn = document.getElementById('wholesaleAddIspBtn');
+        const wholesaleAddIspContainer = document.getElementById('wholesaleAddIspContainer');
+        const wholesaleNewIspInput = document.getElementById('wholesaleNewIspInput');
+        const wholesaleConfirmAddIsp = document.getElementById('wholesaleConfirmAddIsp');
+        const wholesaleCancelAddIsp = document.getElementById('wholesaleCancelAddIsp');
+
+        wholesaleAddIspBtn.addEventListener('click', function() {
+            wholesaleAddIspContainer.classList.remove('hidden');
+            wholesaleNewIspInput.value = '';
+            wholesaleNewIspInput.focus();
+        });
+        wholesaleCancelAddIsp.addEventListener('click', function() {
+            wholesaleAddIspContainer.classList.add('hidden');
+        });
+        wholesaleConfirmAddIsp.addEventListener('click', function() {
+            const newIsp = wholesaleNewIspInput.value.trim();
+            if (newIsp === '') { alert('Please enter an ISP name.'); return; }
+            const exists = Array.from(wholesaleIspSelect.options).some(opt => opt.value.toLowerCase() === newIsp.toLowerCase());
+            if (exists) { alert(`"${newIsp}" already exists.`); wholesaleAddIspContainer.classList.add('hidden'); return; }
+            const opt = document.createElement('option');
+            opt.value = newIsp;
+            opt.textContent = newIsp;
+            wholesaleIspSelect.appendChild(opt);
+            wholesaleIspSelect.value = newIsp;
+            fullIspList.push(newIsp);
+            wholesaleAddIspContainer.classList.add('hidden');
+        });
+
+        // ----- V&A ISP selector (full list) -----
+        const vaIspSelect = document.getElementById('vaIspSelect');
+        populateISP(vaIspSelect, fullIspList);
+
+        const vaAddIspBtn = document.getElementById('vaAddIspBtn');
+        const vaAddIspContainer = document.getElementById('vaAddIspContainer');
+        const vaNewIspInput = document.getElementById('vaNewIspInput');
+        const vaConfirmAddIsp = document.getElementById('vaConfirmAddIsp');
+        const vaCancelAddIsp = document.getElementById('vaCancelAddIsp');
+
+        vaAddIspBtn.addEventListener('click', function() {
+            vaAddIspContainer.classList.remove('hidden');
+            vaNewIspInput.value = '';
+            vaNewIspInput.focus();
+        });
+        vaCancelAddIsp.addEventListener('click', function() {
+            vaAddIspContainer.classList.add('hidden');
+        });
+        vaConfirmAddIsp.addEventListener('click', function() {
+            const newIsp = vaNewIspInput.value.trim();
+            if (newIsp === '') { alert('Please enter an ISP name.'); return; }
+            const exists = Array.from(vaIspSelect.options).some(opt => opt.value.toLowerCase() === newIsp.toLowerCase());
+            if (exists) { alert(`"${newIsp}" already exists.`); vaAddIspContainer.classList.add('hidden'); return; }
+            const opt = document.createElement('option');
+            opt.value = newIsp;
+            opt.textContent = newIsp;
+            vaIspSelect.appendChild(opt);
+            vaIspSelect.value = newIsp;
+            fullIspList.push(newIsp);
+            vaAddIspContainer.classList.add('hidden');
+        });
+
+        // ----- Ciena 3903 ISP selector (FTTB only) -----
+        const ciena3903IspSelect = document.getElementById('ciena3903IspSelect');
+        populateISP(ciena3903IspSelect, fttbIspList);
+
+        const ciena3903AddIspBtn = document.getElementById('ciena3903AddIspBtn');
+        const ciena3903AddIspContainer = document.getElementById('ciena3903AddIspContainer');
+        const ciena3903NewIspInput = document.getElementById('ciena3903NewIspInput');
+        const ciena3903ConfirmAddIsp = document.getElementById('ciena3903ConfirmAddIsp');
+        const ciena3903CancelAddIsp = document.getElementById('ciena3903CancelAddIsp');
+
+        ciena3903AddIspBtn.addEventListener('click', function() {
+            ciena3903AddIspContainer.classList.remove('hidden');
+            ciena3903NewIspInput.value = '';
+            ciena3903NewIspInput.focus();
+        });
+        ciena3903CancelAddIsp.addEventListener('click', function() {
+            ciena3903AddIspContainer.classList.add('hidden');
+        });
+        ciena3903ConfirmAddIsp.addEventListener('click', function() {
+            const newIsp = ciena3903NewIspInput.value.trim();
+            if (newIsp === '') { alert('Please enter an ISP name.'); return; }
+            if (!newIsp.includes('FTTB')) {
+                alert('Ciena requires FTTB ISP names. Please add an ISP containing "FTTB".');
+                return;
+            }
+            const exists = Array.from(ciena3903IspSelect.options).some(opt => opt.value.toLowerCase() === newIsp.toLowerCase());
+            if (exists) { alert(`"${newIsp}" already exists.`); ciena3903AddIspContainer.classList.add('hidden'); return; }
+            const opt = document.createElement('option');
+            opt.value = newIsp;
+            opt.textContent = newIsp;
+            ciena3903IspSelect.appendChild(opt);
+            ciena3903IspSelect.value = newIsp;
+            fttbIspList.push(newIsp);
+            fullIspList.push(newIsp);
+            ciena3903AddIspContainer.classList.add('hidden');
+        });
+
+        // ----- Ciena 3924 ISP selector (FTTB only) -----
+        const ciena3924IspSelect = document.getElementById('ciena3924IspSelect');
+        populateISP(ciena3924IspSelect, fttbIspList);
+
+        const ciena3924AddIspBtn = document.getElementById('ciena3924AddIspBtn');
+        const ciena3924AddIspContainer = document.getElementById('ciena3924AddIspContainer');
+        const ciena3924NewIspInput = document.getElementById('ciena3924NewIspInput');
+        const ciena3924ConfirmAddIsp = document.getElementById('ciena3924ConfirmAddIsp');
+        const ciena3924CancelAddIsp = document.getElementById('ciena3924CancelAddIsp');
+
+        ciena3924AddIspBtn.addEventListener('click', function() {
+            ciena3924AddIspContainer.classList.remove('hidden');
+            ciena3924NewIspInput.value = '';
+            ciena3924NewIspInput.focus();
+        });
+        ciena3924CancelAddIsp.addEventListener('click', function() {
+            ciena3924AddIspContainer.classList.add('hidden');
+        });
+        ciena3924ConfirmAddIsp.addEventListener('click', function() {
+            const newIsp = ciena3924NewIspInput.value.trim();
+            if (newIsp === '') { alert('Please enter an ISP name.'); return; }
+            if (!newIsp.includes('FTTB')) {
+                alert('Ciena requires FTTB ISP names. Please add an ISP containing "FTTB".');
+                return;
+            }
+            const exists = Array.from(ciena3924IspSelect.options).some(opt => opt.value.toLowerCase() === newIsp.toLowerCase());
+            if (exists) { alert(`"${newIsp}" already exists.`); ciena3924AddIspContainer.classList.add('hidden'); return; }
+            const opt = document.createElement('option');
+            opt.value = newIsp;
+            opt.textContent = newIsp;
+            ciena3924IspSelect.appendChild(opt);
+            ciena3924IspSelect.value = newIsp;
+            fttbIspList.push(newIsp);
+            fullIspList.push(newIsp);
+            ciena3924AddIspContainer.classList.add('hidden');
+        });
+
+        // ----- Tabs (main) -----
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = {
+            wan: document.getElementById('tab-wan'),
+            ccc: document.getElementById('tab-ccc'),
+            va: document.getElementById('tab-va'),
+            ciena: document.getElementById('tab-ciena'),
+        };
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tab = this.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                Object.keys(tabContents).forEach(key => {
+                    tabContents[key].classList.toggle('active', key === tab);
+                });
+                if (tab === 'wan') document.getElementById('wanVendorSelect').value = 'WAN';
+                else if (tab === 'ccc') {
+                    document.getElementById('cccVendorSelect').value = 'CCC';
+                    document.getElementById('wholesaleVendorSelect').value = 'CCC';
+                }
+                else if (tab === 'va') document.getElementById('vaVendorSelect').value = 'V&A';
+            });
+        });
+
+        // ----- CCC Sub-tabs -----
+        const subTabBtns = document.querySelectorAll('.sub-tab-btn');
+        const subTabContents = {
+            vox: document.getElementById('subtab-vox'),
+            wholesale: document.getElementById('subtab-wholesale'),
+        };
+
+        subTabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const sub = this.dataset.subtab;
+                subTabBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                Object.keys(subTabContents).forEach(key => {
+                    subTabContents[key].classList.toggle('active', key === sub);
+                });
+            });
+        });
+
+        // ----- Ciena Sub-tabs -----
+        const cienaSubBtns = document.querySelectorAll('.sub-tab-btn[data-subtab^="ciena"]');
+        const cienaSubContents = {
+            ciena3903: document.getElementById('subtab-ciena3903'),
+            ciena3924: document.getElementById('subtab-ciena3924'),
+        };
+
+        cienaSubBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const sub = this.dataset.subtab;
+                cienaSubBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                Object.keys(cienaSubContents).forEach(key => {
+                    cienaSubContents[key].classList.toggle('active', key === sub);
+                });
+            });
+        });
+
+        // ============================================================
+        //  GENERATE WAN CONFIG
+        // ============================================================
+        function generateWanConfig() {
+            const frg = document.getElementById('wanFrgLink').value.trim() || 'FRG-UNKNOWN';
+            const isp = document.getElementById('wanIspSelect').value || 'Unknown-ISP';
+            const site = document.getElementById('wanSiteName').value.trim() || 'Site';
+            const mgmt = document.getElementById('wanMgmtVlan').value || '89';
+            const vendor = document.getElementById('wanVendorSelect').value;
+            const ispVlanVal = document.getElementById('wanIspVlan').value.trim() || '200';
+            const ip = document.getElementById('wanIpAddress').value.trim() || '192.168.1.2/30';
+            const gateway = document.getElementById('wanGatewayIp').value.trim() || '192.168.1.1';
+            let lanIf = document.getElementById('wanLanInterface').value.trim() || 'ether5';
+
+            let network = ip.split('/')[0];
+            const parts = network.split('.');
+            if (parts.length === 4) { parts[3] = '0'; network = parts.join('.'); }
+            else { network = '10.10.10.0'; }
+
+            const bridgeName = `${isp}-Data`.replace(/[^a-zA-Z0-9\-_]/g, '_');
+            const mgmtInterface = `ether1.${mgmt}`;
+            const ispInterface = `ether1.${ispVlanVal}`;
+
+            let config = `# ===== MIKROTIK CONFIG · ${vendor} (WAN) =====\n`;
+            config += `# FRG: ${frg} | Site: ${site} | ISP: ${isp}\n`;
+            config += `# LAN interface: ${lanIf}\n\n`;
+            config += `/interface bridge\nadd name=${bridgeName} protocol-mode=none\n\n`;
+            config += `/interface ethernet\n`;
+            config += `set [ find default-name=ether1 ] comment=UPLINK\n`;
+            config += `set [ find default-name=${lanIf} ] comment=CLIENT\n\n`;
+            config += `/interface vlan\n`;
+            config += `add comment=CPE_Management interface=ether1 name=${mgmtInterface} vlan-id=${mgmt}\n`;
+            config += `add comment="${isp}-Data" interface=ether1 name=${ispInterface} vlan-id=${ispVlanVal}\n\n`;
+            config += `/interface bridge port\n`;
+            config += `add bridge=${bridgeName} horizon=1 interface=${ispInterface}\n`;
+            config += `add bridge=${bridgeName} interface=${lanIf}\n\n`;
+            config += `/ip neighbor discovery-settings\nset discover-interface-list=!dynamic\n\n`;
+            config += `/ip address\nadd address=${ip} comment=CPE_Management interface=${mgmtInterface} network=${network}\n\n`;
+            config += `/ip dns\nset allow-remote-requests=yes servers=196.1.56.1,41.206.220.1\n\n`;
+            config += `/ip firewall address-list\n`;
+            config += `add address=196.1.56.0/24 list=frogfoot\nadd address=41.206.192.0/24 list=frogfoot\n`;
+            config += `add address=196.1.58.32/27 list=frogfoot\nadd address=41.206.197.32/29 list=frogfoot\n`;
+            config += `add address=41.206.201.200/29 list=frogfoot\nadd address=10.10.10.0/23 list=frogfoot\n`;
+            config += `add address=41.206.221.24/29 list=frogfoot\nadd address=41.206.221.40/29 list=frogfoot\n`;
+            config += `add address=100.64.0.0/10 list=frogfoot\n\n`;
+            config += `/ip firewall filter\n`;
+            config += `add chain=input dst-address-type=broadcast\nadd chain=input dst-address-type=multicast\n`;
+            config += `add chain=input connection-state=established\nadd chain=input connection-state=related\n`;
+            config += `add action=drop chain=input connection-state=invalid\nadd chain=input src-address-list=frogfoot\n`;
+            config += `add action=drop chain=input\n\n`;
+            config += `/ip route\nadd comment=Management_Gateway distance=1 gateway=${gateway}\n\n`;
+            config += `/ip service\nset ftp disabled=yes\nset www disabled=yes\nset api disabled=yes\n\n`;
+            config += `/snmp\nset contact=support@frogfoot.com enabled=yes\n\n`;
+            config += `/system clock\nset time-zone-name=Africa/Johannesburg\n\n`;
+            config += `/system clock manual\nset time-zone=+02:00\n\n`;
+            config += `/system identity\nset name=${frg}\n\n`;
+            config += `/system ntp client servers\nadd address=196.1.56.235\n`;
+            config += `\n# ===== END WAN CONFIG =====\n`;
+            return config;
+        }
+
+        // ============================================================
+        //  GENERATE CCC VOX CONFIG (FTTH / FTTB)
+        // ============================================================
+        function generateCccVoxConfig() {
+            const frg = document.getElementById('cccFrgLink').value.trim() || 'FRG-CCC-UNKNOWN';
+            const site = document.getElementById('cccSiteName').value.trim() || 'Site';
+            const voxType = document.getElementById('cccVoxType').value;
+            const vendor = document.getElementById('cccVendorSelect').value;
+            const dataStag = document.getElementById('cccStag').value.trim() || '2200';
+            const ispVlanVal = document.getElementById('cccIspVlan').value.trim() || '200';
+            const ip = document.getElementById('cccIpAddress').value.trim() || '100.64.32.2/30';
+            const gateway = document.getElementById('cccGatewayIp').value.trim() || '100.64.32.1';
+            let lanIf = document.getElementById('cccLanInterface').value.trim() || 'ether5';
+
+            const MGMT_STAG = '2200';
+            const MGMT_CTAG = '87';
+
+            let network = ip.split('/')[0];
+            const parts = network.split('.');
+            if (parts.length === 4) { parts[3] = '0'; network = parts.join('.'); }
+            else { network = '100.64.32.0'; }
+
+            const isVoxFTTH = (voxType === 'FTTH');
+            const dataBridgeName = isVoxFTTH ? 'VOX_FTTH_Data' : 'VOX_FTTB_Data';
+
+            const mgmtVlanIf = `ether1.${MGMT_STAG}`;
+            const mgmtSubVlanIf = `ether1.${MGMT_STAG}.${MGMT_CTAG}`;
+            const dataStagIf = `ether1.${dataStag}`;
+            const dataIf = `ether1.${dataStag}.${ispVlanVal}`;
+
+            let config = `# ===== MIKROTIK CONFIG · CCC VOX ${voxType} =====\n`;
+            config += `# FRG: ${frg} | Site: ${site} | Type: ${voxType}\n`;
+            config += `# Management STAG: ${MGMT_STAG} (fixed) | Management CTAG: ${MGMT_CTAG} (fixed)\n`;
+            config += `# Data STAG: ${dataStag} | Data C-Tag: ${ispVlanVal} | LAN: ${lanIf}\n\n`;
+
+            config += `/interface bridge\n`;
+            if (isVoxFTTH) {
+                config += `add name=CPE_Management\n`;
+                config += `add name=VOX_FTTH_Data protocol-mode=none\n\n`;
+            } else {
+                config += `add name=CPE_MGMT\n`;
+                config += `add name=VOX_FTTB_Data protocol-mode=none\n\n`;
+            }
+
+            config += `/interface ethernet\n`;
+            config += `set [ find default-name=ether1 ] comment=UPLINK\n`;
+            config += `set [ find default-name=${lanIf} ] comment=CLIENT\n\n`;
+
+            config += `/interface vlan\n`;
+            config += `add comment=CPE_MGMT interface=ether1 name=${mgmtVlanIf} vlan-id=${MGMT_STAG}\n`;
+            config += `add comment=CPE_MGMT interface=${mgmtVlanIf} name=${mgmtSubVlanIf} vlan-id=${MGMT_CTAG}\n`;
+            if (isVoxFTTH) {
+                config += `add comment=CCC_Data_S-Tag interface=ether1 name=${dataStagIf} vlan-id=${dataStag}\n`;
+                config += `add comment=VOX_FTTH_Data interface=${dataStagIf} name=${dataIf} vlan-id=${ispVlanVal}\n\n`;
+            } else {
+                config += `add comment=CCC_Data_STAG interface=ether1 name=${dataStagIf} vlan-id=${dataStag}\n`;
+                config += `add comment=VOX_FTTB_Data interface=${dataStagIf} name=${dataIf} vlan-id=${ispVlanVal}\n\n`;
+            }
+
+            config += `/interface bridge port\n`;
+            config += `add bridge=${dataBridgeName} interface=${lanIf}\n`;
+            config += `add bridge=${dataBridgeName} interface=${dataIf}\n\n`;
+
+            config += `/ip address\n`;
+            config += `add address=${ip} comment=CPE_MGMT interface=${mgmtSubVlanIf} network=${network}\n\n`;
+
+            config += `/ip dns\n`;
+            config += `set allow-remote-requests=yes servers=196.1.56.1,41.206.220.1\n\n`;
+
+            config += `/ip firewall address-list\n`;
+            config += `add address=196.1.56.0/24 list=frogfoot\nadd address=41.206.192.0/24 list=frogfoot\n`;
+            config += `add address=196.1.58.32/27 list=frogfoot\nadd address=41.206.197.32/29 list=frogfoot\n`;
+            config += `add address=41.206.201.200/29 list=frogfoot\nadd address=10.10.10.0/23 list=frogfoot\n`;
+            config += `add address=41.206.221.24/29 list=frogfoot\nadd address=41.206.221.40/29 list=frogfoot\n`;
+            config += `add address=100.64.0.0/10 list=frogfoot\n\n`;
+
+            config += `/ip firewall filter\n`;
+            config += `add chain=input dst-address-type=broadcast\nadd chain=input dst-address-type=multicast\n`;
+            config += `add chain=input connection-state=established\nadd chain=input connection-state=related\n`;
+            config += `add action=drop chain=input connection-state=invalid\nadd chain=input src-address-list=frogfoot\n`;
+            config += `add action=drop chain=input\n\n`;
+
+            config += `/ip route\n`;
+            config += `add comment=Management_Gateway distance=1 gateway=${gateway}\n\n`;
+
+            config += `/ip service\n`;
+            config += `set telnet disabled=yes\nset ftp disabled=yes\nset www disabled=yes\nset api disabled=yes\n\n`;
+
+            config += `/snmp\nset contact=support@frogfoot.com enabled=yes\n\n`;
+
+            config += `/system clock\nset time-zone-name=Africa/Johannesburg\n\n`;
+            config += `/system clock manual\nset time-zone=+02:00\n\n`;
+
+            config += `/system identity\nset name=${frg}\n\n`;
+
+            config += `/system ntp client\n`;
+            config += `set enabled=yes primary-ntp=196.1.56.235 secondary-ntp=196.1.56.236\n`;
+            config += `\n# ===== END CCC VOX ${voxType} CONFIG =====\n`;
+            return config;
+        }
+
+        // ============================================================
+        //  GENERATE CCC WHOLESALE CONFIG
+        // ============================================================
+        function generateWholesaleConfig() {
+            const frg = document.getElementById('wholesaleFrgLink').value.trim() || 'FRG-WHOLESALE-UNKNOWN';
+            const isp = document.getElementById('wholesaleIspSelect').value || 'Unknown-ISP';
+            const site = document.getElementById('wholesaleSiteName').value.trim() || 'Site';
+            const linkType = document.getElementById('wholesaleLinkType').value;
+            const vendor = document.getElementById('wholesaleVendorSelect').value;
+            const dataStag = document.getElementById('wholesaleStag').value.trim() || '2200';
+            const ispVlanVal = document.getElementById('wholesaleIspVlan').value.trim() || '200';
+            const ip = document.getElementById('wholesaleIpAddress').value.trim() || '100.64.32.2/30';
+            const gateway = document.getElementById('wholesaleGatewayIp').value.trim() || '100.64.32.1';
+            let lanIf = document.getElementById('wholesaleLanInterface').value.trim() || 'ether5';
+
+            const MGMT_STAG = '2200';
+            const MGMT_CTAG = '87';
+
+            let network = ip.split('/')[0];
+            const parts = network.split('.');
+            if (parts.length === 4) { parts[3] = '0'; network = parts.join('.'); }
+            else { network = '100.64.32.0'; }
+
+            const bridgeName = `${isp}-Data`.replace(/[^a-zA-Z0-9\-_]/g, '_');
+
+            const mgmtVlanIf = `ether1.${MGMT_STAG}`;
+            const mgmtSubVlanIf = `ether1.${MGMT_STAG}.${MGMT_CTAG}`;
+            const dataStagIf = `ether1.${dataStag}`;
+            const dataIf = `ether1.${dataStag}.${ispVlanVal}`;
+
+            let config = `# ===== MIKROTIK CONFIG · CCC Wholesale ${linkType} =====\n`;
+            config += `# FRG: ${frg} | Site: ${site} | ISP: ${isp} | Type: ${linkType}\n`;
+            config += `# Management STAG: ${MGMT_STAG} (fixed) | Management CTAG: ${MGMT_CTAG} (fixed)\n`;
+            config += `# Data STAG: ${dataStag} | Data C-Tag: ${ispVlanVal} | LAN: ${lanIf}\n\n`;
+
+            config += `/interface bridge\n`;
+            config += `add name=CPE_Management\n`;
+            config += `add name=${bridgeName} protocol-mode=none\n\n`;
+
+            config += `/interface ethernet\n`;
+            config += `set [ find default-name=ether1 ] comment=UPLINK\n`;
+            config += `set [ find default-name=${lanIf} ] comment=CLIENT\n\n`;
+
+            config += `/interface vlan\n`;
+            config += `add comment=CPE_MGMT interface=ether1 name=${mgmtVlanIf} vlan-id=${MGMT_STAG}\n`;
+            config += `add comment=CPE_MGMT interface=${mgmtVlanIf} name=${mgmtSubVlanIf} vlan-id=${MGMT_CTAG}\n`;
+            config += `add comment=CCC_Data_S-Tag interface=ether1 name=${dataStagIf} vlan-id=${dataStag}\n`;
+            config += `add comment=${isp}_Data interface=${dataStagIf} name=${dataIf} vlan-id=${ispVlanVal}\n\n`;
+
+            config += `/interface bridge port\n`;
+            config += `add bridge=${bridgeName} interface=${lanIf}\n`;
+            config += `add bridge=${bridgeName} interface=${dataIf}\n\n`;
+
+            config += `/ip address\n`;
+            config += `add address=${ip} comment=CPE_MGMT interface=${mgmtSubVlanIf} network=${network}\n\n`;
+
+            config += `/ip dns\n`;
+            config += `set allow-remote-requests=yes servers=196.1.56.1,41.206.220.1\n\n`;
+
+            config += `/ip firewall address-list\n`;
+            config += `add address=196.1.56.0/24 list=frogfoot\nadd address=41.206.192.0/24 list=frogfoot\n`;
+            config += `add address=196.1.58.32/27 list=frogfoot\nadd address=41.206.197.32/29 list=frogfoot\n`;
+            config += `add address=41.206.201.200/29 list=frogfoot\nadd address=10.10.10.0/23 list=frogfoot\n`;
+            config += `add address=41.206.221.24/29 list=frogfoot\nadd address=41.206.221.40/29 list=frogfoot\n`;
+            config += `add address=100.64.0.0/10 list=frogfoot\n\n`;
+
+            config += `/ip firewall filter\n`;
+            config += `add chain=input dst-address-type=broadcast\nadd chain=input dst-address-type=multicast\n`;
+            config += `add chain=input connection-state=established\nadd chain=input connection-state=related\n`;
+            config += `add action=drop chain=input connection-state=invalid\nadd chain=input src-address-list=frogfoot\n`;
+            config += `add action=drop chain=input\n\n`;
+
+            config += `/ip route\n`;
+            config += `add comment=Management_Gateway distance=1 gateway=${gateway}\n\n`;
+
+            config += `/ip service\n`;
+            config += `set telnet disabled=yes\nset ftp disabled=yes\nset www disabled=yes\nset api disabled=yes\n\n`;
+
+            config += `/snmp\nset contact=support@frogfoot.com enabled=yes\n\n`;
+
+            config += `/system clock\nset time-zone-name=Africa/Johannesburg\n\n`;
+            config += `/system clock manual\nset time-zone=+02:00\n\n`;
+
+            config += `/system identity\nset name=${frg}\n\n`;
+
+            config += `/system ntp client\n`;
+            config += `set enabled=yes primary-ntp=196.1.56.235 secondary-ntp=196.1.56.236\n`;
+            config += `\n# ===== END CCC WHOLESALE ${linkType} CONFIG =====\n`;
+            return config;
+        }
+
+        // ============================================================
+        //  GENERATE V&A CONFIG (Single tagging)
+        // ============================================================
+        function generateVaConfig() {
+            const frg = document.getElementById('vaFrgLink').value.trim() || 'FRG-VA-UNKNOWN';
+            const isp = document.getElementById('vaIspSelect').value || 'Unknown-ISP';
+            const site = document.getElementById('vaSiteName').value.trim() || 'Site';
+            const linkType = document.getElementById('vaLinkType').value;
+            const vendor = document.getElementById('vaVendorSelect').value;
+            const ispVlanVal = document.getElementById('vaIspVlan').value.trim() || '200';
+            const ip = document.getElementById('vaIpAddress').value.trim() || '100.64.32.2/30';
+            const gateway = document.getElementById('vaGatewayIp').value.trim() || '100.64.32.1';
+            let lanIf = document.getElementById('vaLanInterface').value.trim() || 'ether5';
+
+            const MGMT_VLAN = '87';
+
+            let network = ip.split('/')[0];
+            const parts = network.split('.');
+            if (parts.length === 4) { parts[3] = '0'; network = parts.join('.'); }
+            else { network = '100.64.32.0'; }
+
+            const bridgeName = `${isp}`.replace(/[^a-zA-Z0-9\-_]/g, '_');
+            const mgmtInterface = `ether1.${MGMT_VLAN}`;
+            const ispInterface = `ether1.${ispVlanVal}`;
+
+            let config = `# ===== MIKROTIK CONFIG · V&A ${linkType} =====\n`;
+            config += `# FRG: ${frg} | Site: ${site} | ISP: ${isp} | Type: ${linkType}\n`;
+            config += `# Management VLAN: ${MGMT_VLAN} (fixed) | ISP VLAN: ${ispVlanVal} | LAN: ${lanIf}\n\n`;
+
+            config += `/interface bridge\n`;
+            config += `add name=${bridgeName} protocol-mode=none\n\n`;
+
+            config += `/interface ethernet\n`;
+            config += `set [ find default-name=ether1 ] comment=UPLINK\n`;
+            config += `set [ find default-name=${lanIf} ] comment=CLIENT\n\n`;
+
+            config += `/interface vlan\n`;
+            config += `add comment=CPE_Management interface=ether1 name=${mgmtInterface} vlan-id=${MGMT_VLAN}\n`;
+            config += `add comment=${isp} interface=ether1 name=${ispInterface} vlan-id=${ispVlanVal}\n\n`;
+
+            config += `/interface bridge port\n`;
+            config += `add bridge=${bridgeName} interface=${lanIf}\n`;
+            config += `add bridge=${bridgeName} interface=${ispInterface}\n\n`;
+
+            config += `/ip address\n`;
+            config += `add address=${ip} comment=CPE_Management interface=${mgmtInterface} network=${network}\n\n`;
+
+            config += `/ip dns\n`;
+            config += `set allow-remote-requests=yes servers=196.1.56.1,41.206.220.1\n\n`;
+
+            config += `/ip firewall address-list\n`;
+            config += `add address=196.1.56.0/24 list=frogfoot\nadd address=41.206.192.0/24 list=frogfoot\n`;
+            config += `add address=196.1.58.32/27 list=frogfoot\nadd address=41.206.197.32/29 list=frogfoot\n`;
+            config += `add address=41.206.201.200/29 list=frogfoot\nadd address=10.10.10.0/24 list=frogfoot\n`;
+            config += `add address=41.206.221.24/29 list=frogfoot\nadd address=41.206.221.40/29 list=frogfoot\n\n`;
+
+            config += `/ip firewall filter\n`;
+            config += `add chain=input disabled=yes dst-address-type=broadcast\n`;
+            config += `add chain=input disabled=yes dst-address-type=multicast\n`;
+            config += `add chain=input connection-state=established disabled=yes\n`;
+            config += `add chain=input connection-state=related disabled=yes\n`;
+            config += `add action=drop chain=input connection-state=invalid disabled=yes\n`;
+            config += `add chain=input disabled=yes src-address-list=frogfoot\n`;
+            config += `add action=drop chain=input disabled=yes\n\n`;
+
+            config += `/ip route\n`;
+            config += `add comment=Management_Gateway distance=1 gateway=${gateway}\n\n`;
+
+            config += `/ip service\n`;
+            config += `set telnet disabled=yes\nset ftp disabled=yes\nset www disabled=yes\nset api disabled=yes\n\n`;
+
+            config += `/system clock\nset time-zone-name=Africa/Johannesburg\n\n`;
+            config += `/system clock manual\nset time-zone=+02:00\n\n`;
+
+            config += `/system identity\nset name=${frg}\n\n`;
+
+            config += `/system ntp client\n`;
+            config += `set enabled=yes primary-ntp=196.1.56.235 secondary-ntp=196.1.56.236\n`;
+            config += `\n# ===== END V&A ${linkType} CONFIG =====\n`;
+            return config;
+        }
+
+        // ============================================================
+        //  GENERATE CIENA 3903 CONFIG
+        // ============================================================
+        function generateCiena3903Config() {
+            const frg = document.getElementById('ciena3903FrgLink').value.trim() || 'FRG-CIENA-UNKNOWN';
+            const isp = document.getElementById('ciena3903IspSelect').value || 'Unknown-ISP';
+            const site = document.getElementById('ciena3903SiteName').value.trim() || 'Site';
+            const mgmtVlan = document.getElementById('ciena3903MgmtVlan').value || '87';
+            const ispVlan = document.getElementById('ciena3903IspVlan').value.trim() || '200';
+            const ip = document.getElementById('ciena3903IpAddress').value.trim() || '100.64.32.2/20';
+            const gateway = document.getElementById('ciena3903GatewayIp').value.trim() || '100.64.32.1';
+
+            const ipWithoutSubnet = ip.split('/')[0];
+            const subnetMask = ip.includes('/') ? ip.split('/')[1] : '20';
+
+            let config = `# ===== CIENA 3903 CONFIG · ${isp} =====\n`;
+            config += `# FRG: ${frg} | Site: ${site} | ISP: ${isp}\n`;
+            config += `# Management VLAN: ${mgmtVlan} | ISP VLAN: ${ispVlan}\n`;
+            config += `# IP: ${ip} | Gateway: ${gateway}\n\n`;
+
+            config += `software license install license-key W9FOI8C7NAFX3Q\n`;
+            config += `software license install license-key WAFOI8C7NAFY3S\n`;
+            config += `software license install license-key W61WI8C7NAFZPX\n\n`;
+
+            config += `vlan create vlan ${mgmtVlan},${ispVlan}\n\n`;
+
+            config += `system set host-name ${frg}_NID1\n`;
+            config += `interface remote set vlan ${mgmtVlan}\n`;
+            config += `interface remote set ip ${ipWithoutSubnet}/${subnetMask}\n`;
+            config += `interface set gateway ${gateway}\n\n`;
+
+            config += `dns-client set domain-name frogfoot.net\n`;
+            config += `dns-client add server 196.1.56.1\n`;
+            config += `dns-client add server 41.206.220.1\n`;
+            config += `ntp client add server 196.1.56.235\n`;
+            config += `ntp client add server 196.1.56.236\n\n`;
+
+            config += `port set port 1 max-frame-size 9216 description Client-UNI\n`;
+            config += `port set port 3 speed gigabit\n`;
+            config += `port set port 3 max-frame-size 9216 description Network-INNI\n\n`;
+
+            config += `vlan remove vlan 127 port 1\n`;
+            config += `vlan remove vlan 127 port 2\n`;
+            config += `vlan remove vlan 1 port 3\n`;
+            config += `vlan remove vlan 127 port 3\n`;
+            config += `vlan add vlan ${mgmtVlan},${ispVlan} port 3\n`;
+            config += `vlan rename vlan ${ispVlan} name ${frg}_NID1\n\n`;
+
+            config += `virtual-circuit ethernet create vc ${frg}_NID1 vlan ${ispVlan}\n`;
+            config += `virtual-switch ethernet create vs ${frg}_NID1 encap-fixed-dot1dpri 3 vc ${frg}_NID1\n`;
+            config += `vlan delete vlan 127\n`;
+            config += `virtual-switch ethernet add vs ${frg}_NID1 port 1\n`;
+            config += `port set port 1 untagged-data-vs ${frg}_NID1 untagged-ctrl-vs ${frg}_NID1\n\n`;
+
+            config += `l2-cft create profile L2PT tunnel-method l2pt untagged-cos-policy ignore\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-cdp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-pagp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-udld untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-vtp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-pvst untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-stp-uplink-fast untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol vlan-bridge untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol lacp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol lldp untagged-disposition forward tagged-disposition discard\n\n`;
+
+            config += `lldp disable\n`;
+            config += `lldp set port 3 mode disable\n\n`;
+
+            config += `rstp disable\n`;
+            config += `rstp disable port 1\n`;
+            config += `rstp disable port 2\n`;
+            config += `rstp disable port 3\n\n`;
+
+            config += `tacacs authentication add server 41.206.192.170\n`;
+            config += `tacacs authorization add server 41.206.192.170\n`;
+            config += `tacacs accounting add server 41.206.192.170\n`;
+            config += `tacacs set secret #A#CfHhn/eN1tLqSl84x2jpaOarq39buJLV3ADsX8JXfE5Sp8Bpft+kcfHBvY+4mnCgNYwHZ/tyRxRGZt/PCMeugm8vaKNTEnpQMr0EOrvlHRAiaKsF2xk4uhlLqPeyvgAtmqb4DVeSs8Knwbomqa5w4CzFqgLbmGF8zO/9dZVQSxzaFwNEpZf6lK7jatbISRpunHObZkPpNr880qAuYC67bYfeZJqL6E33JvpA3r7yO9hziHxvO8wo5s7rY0mbbjEn\n`;
+            config += `tacacs authorization enable\n`;
+            config += `tacacs accounting enable\n\n`;
+
+            config += `user set user admin access-level super max-session-limit 0 secret $6$QzLdecY6Pv8fobSp$Pwqs8zVyN7jdcCDVZyp1MX2X2ZpCK8jJRzVSL4zozjHtarPElBnexD5z8fwiixb9fKUumoV/vuIyV3ckERUVc1\n`;
+            config += `user auth set priority 1 method tacacs\n`;
+            config += `user auth set priority 2 method local\n`;
+            config += `user acct set method tacacs\n\n`;
+
+            config += `ssh server set listener-port 2299\n`;
+            config += `ssh server set client-alive-interval 15\n`;
+            config += `ssh server set client-alive-count 6\n`;
+            config += `ssh server enable\n`;
+            config += `\n# ===== END CIENA 3903 CONFIG =====\n`;
+
+            return config;
+        }
+
+        // ============================================================
+        //  GENERATE CIENA 3924 CONFIG
+        // ============================================================
+        function generateCiena3924Config() {
+            const frg = document.getElementById('ciena3924FrgLink').value.trim() || 'FRG-CIENA-UNKNOWN';
+            const isp = document.getElementById('ciena3924IspSelect').value || 'Unknown-ISP';
+            const site = document.getElementById('ciena3924SiteName').value.trim() || 'Site';
+            const mgmtVlan = document.getElementById('ciena3924MgmtVlan').value || '87';
+            const ispVlan = document.getElementById('ciena3924IspVlan').value.trim() || '200';
+            const ip = document.getElementById('ciena3924IpAddress').value.trim() || '100.64.32.2/20';
+            const gateway = document.getElementById('ciena3924GatewayIp').value.trim() || '100.64.32.1';
+
+            const ipWithoutSubnet = ip.split('/')[0];
+            const subnetMask = ip.includes('/') ? ip.split('/')[1] : '20';
+
+            let config = `# ===== CIENA 3924 CONFIG · ${isp} =====\n`;
+            config += `# FRG: ${frg} | Site: ${site} | ISP: ${isp}\n`;
+            config += `# Management VLAN: ${mgmtVlan} | ISP VLAN: ${ispVlan}\n`;
+            config += `# IP: ${ip} | Gateway: ${gateway}\n\n`;
+
+            config += `software license install license-key W9FOI8C7NAFX3Q\n`;
+            config += `software license install license-key WAFOI8C7NAFY3S\n`;
+            config += `software license install license-key W61WI8C7NAFZPX\n\n`;
+
+            config += `vlan create vlan ${mgmtVlan},${ispVlan}\n\n`;
+
+            config += `system set host-name ${frg}_NID1\n`;
+            config += `interface remote set vlan ${mgmtVlan}\n`;
+            config += `interface remote set ip ${ipWithoutSubnet}/${subnetMask}\n`;
+            config += `interface set gateway ${gateway}\n\n`;
+
+            config += `dns-client set domain-name frogfoot.net\n`;
+            config += `dns-client add server 196.1.56.1\n`;
+            config += `dns-client add server 41.206.220.1\n`;
+            config += `ntp client add server 196.1.56.235\n`;
+            config += `ntp client add server 196.1.56.236\n\n`;
+
+            config += `port set port 5 max-frame-size 9216 description Client-UNI\n`;
+            config += `port set port 6 speed gigabit\n`;
+            config += `port set port 6 max-frame-size 9216 description Network-INNI\n\n`;
+
+            // Remove VLAN 127 from all ports (1-8)
+            for (let i = 1; i <= 8; i++) {
+                config += `vlan remove vlan 127 port ${i}\n`;
+            }
+            config += `vlan delete vlan 127\n`;
+            config += `vlan remove vlan 1 port 5\n`;
+            config += `vlan remove vlan 1 port 6\n`;
+            config += `vlan add vlan ${mgmtVlan},${ispVlan} port 6\n`;
+            config += `vlan rename vlan ${ispVlan} name ${frg}_NID1\n\n`;
+
+            config += `virtual-circuit ethernet create vc ${frg}_NID1 vlan ${ispVlan}\n`;
+            config += `virtual-switch ethernet create vs ${frg}_NID1 encap-fixed-dot1dpri 3 vc ${frg}_NID1\n`;
+            config += `virtual-switch ethernet add vs ${frg}_NID1 port 5\n`;
+            config += `port set port 5 untagged-data-vs ${frg}_NID1 untagged-ctrl-vs ${frg}_NID1\n\n`;
+
+            config += `l2-cft create profile L2PT tunnel-method l2pt untagged-cos-policy ignore\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-cdp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-pagp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-udld untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-vtp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-pvst untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol cisco-stp-uplink-fast untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol vlan-bridge untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol lacp untagged-disposition forward tagged-disposition discard\n`;
+            config += `l2-cft protocol add profile L2PT ctrl-protocol lldp untagged-disposition forward tagged-disposition discard\n\n`;
+
+            config += `lldp disable\n`;
+            config += `lldp set port 6 mode disable\n\n`;
+
+            config += `rstp disable\n`;
+            for (let i = 1; i <= 8; i++) {
+                config += `rstp disable port ${i}\n`;
+            }
+            config += `\n`;
+
+            config += `tacacs authentication add server 41.206.192.170\n`;
+            config += `tacacs authorization add server 41.206.192.170\n`;
+            config += `tacacs accounting add server 41.206.192.170\n`;
+            config += `tacacs set secret #A#CfHhn/eN1tLqSl84x2jpaOarq39buJLV3ADsX8JXfE5Sp8Bpft+kcfHBvY+4mnCgNYwHZ/tyRxRGZt/PCMeugm8vaKNTEnpQMr0EOrvlHRAiaKsF2xk4uhlLqPeyvgAtmqb4DVeSs8Knwbomqa5w4CzFqgLbmGF8zO/9dZVQSxzaFwNEpZf6lK7jatbISRpunHObZkPpNr880qAuYC67bYfeZJqL6E33JvpA3r7yO9hziHxvO8wo5s7rY0mbbjEn\n`;
+            config += `tacacs authorization enable\n`;
+            config += `tacacs accounting enable\n\n`;
+
+            config += `user set user admin access-level super max-session-limit 0 secret $6$QzLdecY6Pv8fobSp$Pwqs8zVyN7jdcCDVZyp1MX2X2ZpCK8jJRzVSL4zozjHtarPElBnexD5z8fwiixb9fKUumoV/vuIyV3ckERUVc1\n`;
+            config += `user auth set priority 1 method tacacs\n`;
+            config += `user auth set priority 2 method local\n`;
+            config += `user acct set method tacacs\n\n`;
+
+            config += `ssh server set listener-port 2299\n`;
+            config += `ssh server set client-alive-interval 15\n`;
+            config += `ssh server set client-alive-count 6\n`;
+            config += `ssh server enable\n`;
+            config += `\n# ===== END CIENA 3924 CONFIG =====\n`;
+
+            return config;
+        }
+
+        // ============================================================
+        //  DOWNLOAD HELPERS
+        // ============================================================
+        function downloadFile(content, filename) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        }
+
+        // ----- WAN download buttons -----
+        document.getElementById('wanDownloadTxtBtn').addEventListener('click', function() {
+            downloadFile(generateWanConfig(), `wan_config_${document.getElementById('wanFrgLink').value || 'FRG'}.txt`);
+        });
+        document.getElementById('wanDownloadRscBtn').addEventListener('click', function() {
+            downloadFile(generateWanConfig(), `wan_config_${document.getElementById('wanFrgLink').value || 'FRG'}.rsc`);
+        });
+        document.getElementById('wanPreviewBtn').addEventListener('click', function() {
+            alert('WAN Preview (first 800 chars):\n\n' + generateWanConfig().slice(0, 800) + '\n\n...');
+        });
+
+        // ----- CCC VOX download buttons -----
+        document.getElementById('cccDownloadTxtBtn').addEventListener('click', function() {
+            const cfg = generateCccVoxConfig();
+            downloadFile(cfg, `ccc_vox_${document.getElementById('cccFrgLink').value || 'CCC'}.txt`);
+        });
+        document.getElementById('cccDownloadRscBtn').addEventListener('click', function() {
+            const cfg = generateCccVoxConfig();
+            downloadFile(cfg, `ccc_vox_${document.getElementById('cccFrgLink').value || 'CCC'}.rsc`);
+        });
+        document.getElementById('cccPreviewBtn').addEventListener('click', function() {
+            alert('CCC VOX Preview (first 800 chars):\n\n' + generateCccVoxConfig().slice(0, 800) + '\n\n...');
+        });
+
+        // ----- Wholesale download buttons -----
+        document.getElementById('wholesaleDownloadTxtBtn').addEventListener('click', function() {
+            const cfg = generateWholesaleConfig();
+            downloadFile(cfg, `ccc_wholesale_${document.getElementById('wholesaleFrgLink').value || 'WHOLESALE'}.txt`);
+        });
+        document.getElementById('wholesaleDownloadRscBtn').addEventListener('click', function() {
+            const cfg = generateWholesaleConfig();
+            downloadFile(cfg, `ccc_wholesale_${document.getElementById('wholesaleFrgLink').value || 'WHOLESALE'}.rsc`);
+        });
+        document.getElementById('wholesalePreviewBtn').addEventListener('click', function() {
+            alert('Wholesale Preview (first 800 chars):\n\n' + generateWholesaleConfig().slice(0, 800) + '\n\n...');
+        });
+
+        // ----- V&A download buttons -----
+        document.getElementById('vaDownloadTxtBtn').addEventListener('click', function() {
+            const cfg = generateVaConfig();
+            downloadFile(cfg, `va_${document.getElementById('vaFrgLink').value || 'VA'}.txt`);
+        });
+        document.getElementById('vaDownloadRscBtn').addEventListener('click', function() {
+            const cfg = generateVaConfig();
+            downloadFile(cfg, `va_${document.getElementById('vaFrgLink').value || 'VA'}.rsc`);
+        });
+        document.getElementById('vaPreviewBtn').addEventListener('click', function() {
+            alert('V&A Preview (first 800 chars):\n\n' + generateVaConfig().slice(0, 800) + '\n\n...');
+        });
+
+        // ----- Ciena 3903 download buttons -----
+        document.getElementById('ciena3903DownloadTxtBtn').addEventListener('click', function() {
+            const cfg = generateCiena3903Config();
+            downloadFile(cfg, `ciena_3903_${document.getElementById('ciena3903FrgLink').value || 'CIENA'}.txt`);
+        });
+        document.getElementById('ciena3903DownloadRscBtn').addEventListener('click', function() {
+            const cfg = generateCiena3903Config();
+            downloadFile(cfg, `ciena_3903_${document.getElementById('ciena3903FrgLink').value || 'CIENA'}.rsc`);
+        });
+        document.getElementById('ciena3903PreviewBtn').addEventListener('click', function() {
+            alert('Ciena 3903 Preview (first 800 chars):\n\n' + generateCiena3903Config().slice(0, 800) + '\n\n...');
+        });
+
+        // ----- Ciena 3924 download buttons -----
+        document.getElementById('ciena3924DownloadTxtBtn').addEventListener('click', function() {
+            const cfg = generateCiena3924Config();
+            downloadFile(cfg, `ciena_3924_${document.getElementById('ciena3924FrgLink').value || 'CIENA'}.txt`);
+        });
+        document.getElementById('ciena3924DownloadRscBtn').addEventListener('click', function() {
+            const cfg = generateCiena3924Config();
+            downloadFile(cfg, `ciena_3924_${document.getElementById('ciena3924FrgLink').value || 'CIENA'}.rsc`);
+        });
+        document.getElementById('ciena3924PreviewBtn').addEventListener('click', function() {
+            alert('Ciena 3924 Preview (first 800 chars):\n\n' + generateCiena3924Config().slice(0, 800) + '\n\n...');
+        });
+
+        // ----- WAN vendor sync (disable mgmt for WAN) -----
+        document.getElementById('wanVendorSelect').addEventListener('change', function() {
+            if (this.value === 'WAN') {
+                document.getElementById('wanMgmtVlan').value = '89';
+                document.getElementById('wanMgmtVlan').disabled = true;
+            } else {
+                document.getElementById('wanMgmtVlan').disabled = false;
+            }
+        });
+        if (document.getElementById('wanVendorSelect').value === 'WAN') {
+            document.getElementById('wanMgmtVlan').value = '89';
+            document.getElementById('wanMgmtVlan').disabled = true;
+        }
+
+        // default: WAN tab active
+    })();
+</script>
+</body>
+</html>
